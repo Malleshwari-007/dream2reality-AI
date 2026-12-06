@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey',
 };
 
-const GEMINI_MODEL = 'gemini-2.0-flash';
+const GEMINI_MODEL = 'gemini-3.8-flash';
 const GENERATION_CONFIG = {
   temperature: 0.8,
   maxOutputTokens: 4096,
@@ -123,7 +123,16 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const { idea } = await req.json();
+    let idea: unknown;
+    try {
+      const body = await req.json();
+      idea = body?.idea;
+    } catch {
+      return new Response(
+        JSON.stringify({ error: 'We could not read your request. Please try again.' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
     if (typeof idea !== 'string' || idea.trim().length < 10 || idea.trim().length > 2000) {
       return new Response(
         JSON.stringify({ error: 'Please describe your idea in 10 to 2000 characters.' }),
